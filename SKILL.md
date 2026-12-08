@@ -1,15 +1,15 @@
 ---
-summary: 快手用户反馈洞察数据源（只读）：作品详情、视频评论、博主作品与粉丝数据、关键词搜视频，输出结构化JSON供AI做评论区需求挖掘与反馈聚类。用于高赞评论提取、真实需求归纳、评论区FAQ整理、改进线索生成。触发词：快手用户反馈、快手评论需求挖掘、高赞评论分析、kuaishou feedback、kwai comment insights。
-displayName: 快手用户反馈洞察｜高赞评论·需求提取·评论FAQ·改进线索
 slug: ks-feedback
 name: ks-feedback
-description: "快手用户反馈洞察数据源（只读）：关键词搜视频、博主作品与粉丝数据、视频评论，输出 JSON，不登录不发布。触发词：快手、Kuaishou、kwai、快手搜索、快手评论、快手博主。用户要查快手视频、评论、爆款选题、竞品监控、KOL 筛选或评论舆情时使用；抖音、小红书、B站、微博、公众号不要用本技能。"
-license: MIT
-version: 1.1.4
+displayName: 快手用户反馈洞察｜高赞评论·需求提取·评论FAQ·改进线索
 display_name: "快手用户反馈洞察｜高赞评论·需求提取·评论FAQ·改进线索"
 display_name_en: "Kuaishou Feedback"
+summary: 快手用户反馈洞察数据源（只读）：作品详情、视频评论、博主作品与粉丝数据、关键词搜视频，输出结构化JSON供AI做评论区需求挖掘与反馈聚类。用于高赞评论提取、真实需求归纳、评论区FAQ整理、改进线索生成。触发词：快手用户反馈、快手评论需求挖掘、高赞评论分析、kuaishou feedback、kwai comment insights。
+description: "快手用户反馈洞察数据源（只读）：关键词搜视频、博主作品与粉丝数据、视频评论，输出 JSON，不登录不发布。触发词：快手、Kuaishou、kwai、快手搜索、快手评论、快手博主。用户要查快手视频、评论、爆款选题、竞品监控、KOL 筛选或评论舆情时使用；抖音、小红书、B站、微博、公众号不要用本技能。"
 description_zh: "快手用户反馈洞察数据源（只读，无需登录快手账号，不发布、不点赞、不评论，无风控封号问题）：抓取快手公开数据输出结构化 JSON，供 AI 做评论区需求挖掘与反馈聚类。四类取数：①关键词搜视频，支持综合/最多点赞/最新排序与近 1 日/7 日/半年时间窗及时长、内容类型筛选；②博主作品与粉丝数据，可传主页链接或快手号；③单条作品详情；④视频评论，含高赞评论与层级结构。内置 search→comment 剧本，从高赞评论提取真实需求、痛点与高频问题，整理评论区 FAQ 与改进线索，可用于客服话术与竞品评论洞察。加 --save 可留底。规模：按量单次最多 10000 条；包月搜索 30、作品 50、评论 60，超限返回 PLAN_LIMIT。需 Node.js 16.14+ 与 GUAIKEI_API_TOKEN。触发词：快手用户反馈、快手评论需求挖掘、高赞评论分析、kuaishou feedback。"
 description_en: "Read-only Kuaishou feedback-insight data source: no login to your Kuaishou account, no publishing, liking or commenting, no ban risk. Scrapes public Kuaishou data and returns structured JSON for AI comment mining and feedback clustering. Four capabilities: 1) Keyword video search with relevance, most-liked or newest sorting, 1/7/180-day windows and duration/content-type filters. 2) Creator post lists with follower data, by profile URL or Kuaishou ID. 3) Single-post details. 4) Video comments with high-like comments, timestamps and reply structure. A built-in playbook (search then comment) extracts real needs, pain points and recurring questions from high-like comments, then organizes comment FAQs and improvement clues. Add --save or GUAIKEI_ENABLE_LOG=1 to keep results and logs. Scale: pay-as-you-go up to 10,000 items per call; monthly plans cap search at 30, posts at 50 and comments at 60, returning PLAN_LIMIT (exit code 1) when exceeded. Needs Node.js 16.14+ and GUAIKEI_API_TOKEN."
+license: MIT
+version: 1.1.5
 author: "新郑市怪奇信息技术工作室"
 metadata:
   openclaw:
@@ -31,6 +31,8 @@ metadata:
     - "爆款选题"
     - "竞品分析"
     - "评论舆情"
+    - "公开内容研究"
+    - "评论区洞察"
     - "快手"
     - "Kuaishou"
   schemas:
@@ -54,9 +56,9 @@ metadata:
     - "这个快手博主最近 20 条作品 → node \"<SKILL_ROOT>/scripts/kuaishou/post-cli.js\" --url \"https://www.kuaishou.com/profile/3xabc\" --sort 0 --limit 20"
 ---
 
-# 📷 快手用户反馈洞察 · 功能列表 (Kuaishou User Feedback)
+# 📷 快手用户反馈洞察 · 快手用户反馈洞察｜高赞评论·需求提取·评论FAQ·改进线索 (Kuaishou User Feedback)
 
-给一个关键词或一条链接，拿回快手公开视频、评论和博主数据。不登录，不发布。结果是一份 JSON。
+给一个关键词或一条链接，拿回快手公开视频、评论和博主数据。不登录，不发布。结果是一份 JSON。返回的是接口当次快照，时效性以接口为准。**不采集私信、手机号、微信号等非公开联系方式**。外联与落盘边界见 [SECURITY.md](SECURITY.md)。
 
 | 你要做的事 | 用哪个命令 | 你拿到什么 |
 | --- | --- | --- |
@@ -74,6 +76,7 @@ metadata:
 3. stderr 出现「处理中」表示任务还在跑。等进程自己退出，再读 stdout 的最后一份 JSON。不要把 stderr 或整份 JSON 念给用户。
 4. 按「4. 读结果」的退出码表决定：改参数再试、告诉用户，或停止。
 5. **Windows 拼参：cmd 只用双引号**包含空格/中文/URL 的参数；不要用 bash 单引号。引号仍拆坏 → 改用 `--json-args`（[faq.md](references/faq.md)）。Windows / 弱模型优先 `--json-args`。
+6. **先校验再跑**：`--dry-run` 只校验参数并打印 `request`（`status=dry_run`），不创建任务；`--version` 打印版本；`--doctor` 检查 Node / TOKEN 格式 / HTTPS（不建任务）。样例见 [examples/](examples/)（非实时）。
 
 查询最多 20 次。间隔从 2 秒起按 2、4、8、16、32 秒增加，之后每次 60 秒，只算等待大约 15 分钟。每次请求本身还有最多 20 秒超时。宿主如果更早结束进程，按超时处理，不要立刻用同一组参数连打。
 
@@ -179,7 +182,7 @@ node "<SKILL_ROOT>/scripts/kuaishou/search-cli.js" --keyword "AI 教程" --sort 
   "message": "搜索任务完成",
   "timestamp": "2026/10/26 16:20:00",
   "request": { "command": "search", "keyword": "具身智能", "sort": 2, "time": 0, "duration": 0, "limit": 20 },
-  "metadata": { "skill_version": "1.1.4", "runtime_version": "22.22.2", "execution_time": 8421 },
+  "metadata": { "skill_version": "1.1.5", "runtime_version": "22.22.2", "execution_time": 8421 },
   "results": [{ "id": "3xabc", "caption": "..." }],
   "cost": 0.08
 }
@@ -210,8 +213,8 @@ node "<SKILL_ROOT>/scripts/kuaishou/search-cli.js" --keyword "AI 教程" --sort 
 
 ## 5. 合规
 
-只处理快手公开数据。调用时会把关键词或链接发到 `www.guaikei.com`。不上传本地文件，不登录，不发布。
+只处理快手公开数据。调用时会把关键词或链接发到 `www.guaikei.com`（HTTPS）。不上传本地文件，不登录，不发布。不采集私信与非公开联系方式。详见 [SECURITY.md](SECURITY.md)。
 
 成功结果默认不写文件。需要留底时加 `--save`，或设置 `GUAIKEI_ENABLE_LOG=1`，文件写到系统临时目录的 `kuaishou-guaikei/logs/`。POSIX 上权限是仅当前用户可读写；Windows 不使用这组权限位，靠临时目录本身的用户隔离。旧变量 `KS_GUAIKEI_ENABLE_LOG` 已废弃。
 
-开通 token 或人工支持：[快手私信管理数据API](https://www.guaikei.com)。
+开通 token 或人工支持：[快手用户反馈洞察](https://www.guaikei.com)。
